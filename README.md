@@ -177,6 +177,8 @@ pytest tests/ --cov=src --cov-report=term-missing -v
 **Coverage Report:**
 The test suite ensures >85% overall coverage across all determinism boundaries, yielding a terminal output detailing line-by-line coverage gaps. For an HTML report, replace `--cov-report=term-missing` with `--cov-report=html` (which lands in the `htmlcov/` folder).
 
+![Pytest Coverage Results](docs/pytest-screenshot.png)
+
 ---
 
 ## Sample Rule Dataset
