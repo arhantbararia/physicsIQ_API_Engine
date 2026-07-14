@@ -1,0 +1,16 @@
+env/
+.venv/
+__pycache__/
+*.pyc
+.env
+htmlcov/
+.pytest_cache/
+.coverage
+*.egg-info/
+temp_docx_extracted/
+docx_text.txt
+*.docx
+docs/phase-*.md
+test_*.ps1
+test_*.py
+demo_videoscript.txt
