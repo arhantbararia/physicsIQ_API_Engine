@@ -14,47 +14,7 @@ The key guarantee is **determinism**: give it the same telemetry and the same ru
 
 ## System Diagram
 
-```mermaid
-graph TB
-    Client["Client (curl / UI)"]
-
-    subgraph ServiceBoundary["PhysicsIQ Service Boundary"]
-        subgraph API["API Layer -- FastAPI"]
-            R1["POST /rules"]
-            R2["GET /rules"]
-            R3["PUT /rules"]
-            R4["DELETE /rules"]
-            R5["POST /validate"]
-            R6["GET /health"]
-        end
-
-        subgraph Services["Service Layer"]
-            RS["RuleService"]
-            VS["ValidationService"]
-        end
-
-        subgraph Core["Deterministic Core (pure functions, no I/O)"]
-            RE["RuleEvaluator -- Operator Logic"]
-            EE["EvidenceEngine -- Record Builder"]
-            SE["ScorecardEngine -- Score + Decision"]
-        end
-
-        AuditLog["Audit Log Writer"]
-    end
-
-    DB[("PostgreSQL\n* rules\n* validation_audit")]
-
-    Client --> API
-    R1 & R2 & R3 & R4 --> RS
-    R5 --> VS
-    RS --> DB
-    VS --> RE
-    RE --> EE
-    EE --> SE
-    SE --> AuditLog
-    AuditLog --> DB
-    VS -.->|"reads active rules"| DB
-```
+![System Diagram](sys-diagram.png)
 
 ---
 
@@ -109,45 +69,7 @@ Domain scores are derived from a static mapping of asset types to domains (e.g.,
 
 Here's the step-by-step path a validation request takes through the system:
 
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant A as API Layer
-    participant V as ValidationService
-    participant R as RuleEvaluator
-    participant E as EvidenceEngine
-    participant S as ScorecardEngine
-    participant DB as PostgreSQL
-
-    C->>A: POST /validate (asset_type, telemetry)
-    A->>A: Generate evaluated_at timestamp
-    A->>DB: Query active rules for asset_type
-    DB-->>A: Return matching rules
-    A->>V: validate_asset(asset_type, telemetry, rules, evaluated_at)
-
-    loop For each rule
-        V->>V: Is parameter in telemetry?
-        alt Parameter present
-            V->>R: evaluate_rule(operator, observed, threshold)
-            R-->>V: PASSED or VIOLATED
-        else Parameter missing
-            V->>V: Mark verdict as UNKNOWN
-        end
-        V->>E: build_evidence(rule, observed, verdict, evaluated_at)
-        E-->>V: Evidence record with explanation
-    end
-
-    V->>S: compute_score(evidence_records)
-    S-->>V: Overall score (0-100)
-    V->>S: determine_decision(score, evidence_records)
-    S-->>V: Decision state
-    V->>S: compute_domain_scores(evidence_records, asset_type)
-    S-->>V: Domain-level scores
-    V-->>A: Complete validation result
-
-    A->>DB: Insert into validation_audit
-    A-->>C: JSON response (decision, score, evidence)
-```
+![User Flow Diagram](user-flow-diag.png)
 
 The important thing to notice is that everything between `validate_asset()` being called and it returning is pure computation -- no database reads, no clock calls, nothing that could introduce non-determinism. The DB query happens *before* entering the core, and the audit insert happens *after* it returns.
 

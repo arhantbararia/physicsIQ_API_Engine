@@ -8,43 +8,7 @@ PhysicsIQ™ is a critical validation engine designed for industrial infrastruct
 
 PhysicsIQ utilizes a purely deterministic core wrapped inside an API and Service layer, guaranteeing side-effect-free testability and robust auditability.
 
-```text
-┌──────────────────────────────────────────────────────────────────┐
-│                    PHYSICSIQ SERVICE BOUNDARY                   │
-│                                                                  │
-│  ┌─────────────────────────────────────────────────────────┐     │
-│  │                     API LAYER (FastAPI)                 │     │
-│  │   POST /rules   GET /rules   PUT /rules   POST /validate│     │
-│  └────────────────────────┬────────────────────────────────┘     │
-│                           │                                      │
-│  ┌────────────────────────▼────────────────────────────────┐     │
-│  │                   SERVICE LAYER                         │     │
-│  │         RuleService             ValidationService       │     │
-│  └──────────┬───────────────────────────┬──────────────────┘     │
-│             │                           │                        │
-│  ┌──────────▼──────────┐   ┌───────────▼───────────────────┐     │
-│  │   DATABASE LAYER    │   │      VALIDATION LAYER         │     │
-│  │  SQLAlchemy ORM     │   │   RuleEvaluator               │     │
-│  │  Alembic Migrations │   │   (Operator Logic)            │     │
-│  │  PostgreSQL         │   └──────────┬────────────────────┘     │
-│  └─────────────────────┘              │                          │
-│                                       │                          │
-│               ┌───────────────────────┼──────────────────┐       │
-│               │                       │                  │       │
-│  ┌────────────▼────────┐ ┌────────────▼──────┐  ┌───────▼────┐   │
-│  │  EVIDENCE ENGINE    │ │  SCORECARD ENGINE │  │ AUDIT LOG  │   │
-│  │  EvidenceEngine     │ │  ScorecardEngine  │  │ (database) │   │
-│  │  (Record Builder)   │ │  (Score + Decision)  └────────────┘   │
-│  └─────────────────────┘ └────────────────────┘                  │
-│                                                                  │
-└──────────────────────────────────────────────────────────────────┘
-                        │
-               ┌────────▼────────┐
-               │   PostgreSQL    │
-               │  rules table    │
-               │  audit table    │
-               └─────────────────┘
-```
+![System Architecture](docs/sys-diagram.png)
 *A detailed walkthrough is available in [docs/architecture.md](docs/architecture.md).*
 
 ---
